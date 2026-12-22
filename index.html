@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Merry Christmas, Ryan</title>
+<meta name="claude:search" content="A holiday greeting card page for a brother. It opens on a Merry Christmas picture with a button, then wishes him a merry Christmas and a happy new year, with falling snow, a countdown to New Year and a button that sets off fireworks. Maroon with gold.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Nunito:wght@400;700&display=swap">
+<style>
+/* one centred card under a maroon background: greeting, note, countdown, fireworks */
+:root{--night:#500f1c;--snow:#f4f7fb;--gold:#f2c15b;--berry:#c8384a;--pine:#2f7d5b;color-scheme:dark;--display:'Fraunces',Georgia,serif;--body:'Nunito',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--snow);font:1.05rem/1.6 var(--body);text-align:center;min-height:100vh}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;max-width:36rem;margin:auto;padding:3rem 16px}
+h1{font:600 clamp(2.4rem,10vw,4.2rem)/1.08 var(--display);margin:.5rem 0;text-wrap:balance}
+h1 span{display:block;color:var(--gold)}
+.note{font:italic 400 1.25rem/1.6 var(--display);margin:1.5rem auto;max-width:30rem}
+.count{display:flex;justify-content:center;gap:.6rem;font-variant-numeric:tabular-nums}
+.count div{border:1px solid #ffffff30;border-radius:10px;padding:.5rem;min-width:4.4rem}
+.count b{display:block;font-size:1.7rem;color:var(--gold)}
+button{margin-top:2rem;font:700 1.05rem var(--body);background:var(--berry);color:#fff;border:0;border-radius:99px;padding:.8rem 1.6rem;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.scene{opacity:.7;display:block;width:min(100%,20rem);margin:auto}
+[hidden]{display:none!important}
+#cover{position:fixed;inset:0;background:#f2e6da;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 0 24px}
+#cover img{flex:1;min-height:0;width:100%;object-fit:contain;}
+#cover .art{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}
+#cover img{flex:none;width:auto;height:auto;max-width:100%;max-height:100%;-webkit-mask:linear-gradient(#0000,#000 9%,#000 91%,#0000) intersect,linear-gradient(90deg,#0000,#000 2%,#000 98%,#0000);mask:linear-gradient(#0000,#000 9%,#000 91%,#0000) intersect,linear-gradient(90deg,#0000,#000 2%,#000 98%,#0000)}
+#cover button{margin:0;position:relative}
+canvas{z-index:2}
+#collage{position:absolute;inset:0 0 auto;height:64vh;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:4px}
+#collage>*{width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;object-position:50% 30%}
+#collage::after{content:"";position:absolute;inset:0;width:auto;height:auto;background:linear-gradient(#500f1c00 60%,#500f1c)}
+@media(min-aspect-ratio:1/1){#collage{grid-template:1fr/repeat(4,1fr)}}
+main{text-shadow:0 1px 8px #000c;padding-top:34vh}
+#collage video{object-position:50% 45%}
+#go{background:var(--gold);color:#500f1c}
+#go:focus-visible{outline-color:var(--snow)}
+#back{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;margin:0;padding:.45rem 1rem;background:#500f1cdd;border:1px solid var(--gold);z-index:3}
+</style>
+</head>
+<body>
+<div id="collage" aria-hidden="true"><img src="him1.jpg" alt=""><img src="him2.jpg" alt=""><video id="clip" src="him.mp4" muted loop playsinline autoplay></video><img src="him3.jpg" alt=""></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="cover"><div class="art"><img src="card.jpg" alt="Merry Christmas, with a Santa hat"></div><button id="open" type="button">Ryan, open your card</button></div>
+<main hidden>
+<button id="back" type="button">← Back</button>
+<img class="scene" src="scene.png" alt="A decorated Christmas tree surrounded by wrapped presents">
+<h1>Merry Christmas<span>and a happy New Year, Ryan!</span></h1>
+<p class="note">I hope your Christmas is full of good food, good company and at least one great nap. Here's to a 2027 that treats you as well as you deserve. Love you, Ryan.</p>
+<p id="label">Countdown to 2027</p>
+<div class="count" id="count"><div><b id="d">–</b>days</div><div><b id="h">–</b>hours</div><div><b id="m">–</b>mins</div><div><b id="s">–</b>secs</div></div>
+<button id="go" type="button">Set off fireworks</button>
+</main>
+<script>
+const c=document.getElementById('sky'),x=c.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W,H,sparks=[];
+function size(){W=c.width=innerWidth;H=c.height=innerHeight}
+size();addEventListener('resize',size);
+const flakes=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.5+.8,v:Math.random()*.8+.3}));
+function burst(){const px=W*(.15+Math.random()*.7),py=H*(.1+Math.random()*.45),col=['#f2c15b','#ff6b7d','#7fe0b0','#9cc4ff'][Math.random()*4|0];
+for(let i=0;i<60;i++){const a=i/60*6.283,p=1+Math.random()*3;sparks.push({x:px,y:py,dx:Math.cos(a)*p,dy:Math.sin(a)*p,l:70,col})}}
+const onCover=()=>location.hash!=='#card';
+function draw(){x.clearRect(0,0,W,H);x.fillStyle=onCover()?'#8fa9c9':'#fff';x.globalAlpha=.8;
+for(const f of onCover()?[]:flakes){if(!calm){f.y+=f.v;f.x+=Math.sin(f.y/40)*.3;if(f.y>H)f.y=-4}x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}
+sparks=sparks.filter(p=>p.l-->0);
+for(const p of sparks){p.x+=p.dx;p.y+=p.dy;p.dy+=.03;x.globalAlpha=p.l/70;x.fillStyle=p.col;x.fillRect(p.x,p.y,3,3)}
+if(!calm||sparks.length)requestAnimationFrame(draw)}
+function show(){const cv=onCover();document.getElementById('cover').hidden=!cv;document.querySelector('main').hidden=cv;scrollTo(0,0);const v=document.getElementById('clip');if(!cv&&!calm)v.play().catch(()=>{});else v.pause();if(calm)draw()}
+document.getElementById('open').onclick=()=>{location.hash='card'};
+document.getElementById('back').onclick=()=>{sparks=[];location.hash=''};
+addEventListener('hashchange',show);addEventListener('resize',()=>{if(calm)draw()});
+show();if(!calm)draw();
+document.getElementById('go').onclick=()=>{const idle=calm&&!sparks.length;for(let i=0;i<4;i++)setTimeout(()=>{const was=calm&&!sparks.length;burst();if(was)draw()},i*350)};
+function tick(){const t=new Date(2027,0,1)-new Date();
+if(t<=0){document.getElementById('label').textContent='Happy New Year! Welcome to 2027.';document.getElementById('count').hidden=true;return}
+const v={d:t/864e5,h:t/36e5%24,m:t/6e4%60,s:t/1e3%60};for(const k in v)document.getElementById(k).textContent=Math.floor(v[k])}
+tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
